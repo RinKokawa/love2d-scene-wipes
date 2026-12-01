@@ -81,5 +81,5 @@ function love.draw()
     local scale=math.min(w/W,(h-48)/H)
     g.setColor(1,1,1)
     g.draw(canvas,(w-W*scale)/2,(h-48-H*scale)/2,0,scale,scale)
-    g.printf(wipes.names[effect].."   |   "..(slow and "0.25x" or "1x").."   |   1-6 select   Space replay   S speed   Arrows move",0,h-32,w,"center")
+    g.printf(wipes.names[effect].."   |   "..(slow and "0.25x" or "1x").."   |   1-9 select   Space replay   S speed   Arrows move",0,h-32,w,"center")
 end
