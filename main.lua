@@ -2,6 +2,7 @@ local wipes = require("wipes")
 local g = love.graphics
 local W, H = 320, 180
 local landscape
+local numberEntry
 local canvas, elapsed, old, nextRoom
 local effect, room, x, dir, slow = 2, 1, 50, 1, false
 
@@ -26,6 +27,22 @@ end
 
 function love.keypressed(key, _, repeatKey)
     if repeatKey then return end
+    if numberEntry then
+        if key=="escape" then numberEntry=nil
+        elseif key=="return" or key=="kpenter" then
+            local id=tonumber(numberEntry)
+            if id and wipes.names[id] then effect=id;start(1) end
+            numberEntry=nil
+        elseif key=="backspace" then numberEntry=numberEntry:sub(1,-2)
+        elseif key:match("^%d$") and #numberEntry<2 then numberEntry=numberEntry..key end
+        return
+    end
+    if key=="g" then numberEntry="";return end
+    if key=="up" or key=="down" then
+        effect=(effect-1+(key=="down" and 1 or -1))%#wipes.names+1
+        start(1)
+        return
+    end
     local shortcuts={q=10,w=11,e=12,a=13,d=14,f=15,z=16,x=17,c=18}
     local n = tonumber(key) or shortcuts[key]
     if n and wipes.names[n] then effect=n; start(1)
@@ -95,5 +112,5 @@ function love.draw()
     local scale=math.min(w/W,(h-48)/H)
     g.setColor(1,1,1)
     g.draw(canvas,(w-W*scale)/2,(h-48-H*scale)/2,0,scale,scale)
-    g.printf(wipes.names[effect].."   |   "..(slow and "0.25x" or "1x").."   |   1-9 / QWE / ADF / ZXC select   Space replay   S speed   Arrows move",0,h-32,w,"center")
+    g.printf((numberEntry and ("Go to #"..numberEntry.."_  Enter / Esc") or (effect.." / "..#wipes.names.."  "..wipes.names[effect])).."   |   "..(slow and "0.25x" or "1x").."   |   G: number   Up/Down: browse   Space: replay   S: speed",0,h-32,w,"center")
 end

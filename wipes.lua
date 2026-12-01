@@ -1,5 +1,8 @@
+local catalog=require("catalog")
 local wipes = {}
 wipes.names = {"Angled", "Iris", "Ridgeline", "Wind", "Diamonds", "Curtain", "Spiral", "Melt", "Fizzle","Room Scroll","Screen Melt","Sliding Slats","Mosaic","Gold Ring","Hinged Door","Encounter Vortex","Velvet Stage","Visor Sweep"}
+
+for _,entry in ipairs(catalog.entries) do table.insert(wipes.names,entry.name) end
 
 -- Call after the scene is drawn, in the same logical coordinate system.
 -- p runs from 0 to 1. Swap the scene and focus point at p = 0.5.
@@ -198,6 +201,9 @@ function wipes.compose(effect,p,old,nextRoom,dir)
             g.setShader(sceneShader)
             g.draw(old,0,0)
         end
+    elseif effect>=19 and effect<=#wipes.names then
+        if p<=0 then g.draw(old,0,0)
+        elseif p<1 then catalog.draw(effect,p,old,nextRoom,dir) end
     end
     g.pop()
 end
