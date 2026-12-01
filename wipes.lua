@@ -1,0 +1,67 @@
+local wipes = {}
+wipes.names = {"Angled", "Iris", "Ridgeline", "Wind", "Diamonds", "Curtain"}
+
+-- Call after the scene is drawn, in the same logical coordinate system.
+-- p runs from 0 to 1. Swap the scene and focus point at p = 0.5.
+function wipes.draw(effect, p, w, h, direction, cx, cy)
+    if p <= 0 or p >= 1 then return end
+    local g = love.graphics
+    local closing = p <= 0.5
+    local cover = 2 * math.min(p, 1 - p)
+    local travel = closing and cover or 1 - cover
+    local function rect(x, y, width, height)
+        if width > 0 and height > 0 then g.rectangle("fill", x, y, width, height) end
+    end
+    local function band(y, height, fraction)
+        local edge = math.floor(w * math.max(0, math.min(1, fraction)) + 0.5)
+        local x, width = 0, edge
+        if not closing then x, width = edge, w - edge end
+        if direction == -1 then x = w - x - width end
+        rect(x, y, width, height)
+    end
+    g.push("all")
+    g.setColor(16/255, 21/255, 28/255)
+    if cover >= 1 then
+        rect(0, 0, w, h)
+    elseif effect == 1 then
+        local tilt = h * 0.27
+        for y = 0, h-1 do band(y, 1, (travel*(w+tilt)-tilt+tilt*y/h)/w) end
+    elseif effect == 2 then
+        local dx, dy = math.max(cx,w-cx), math.max(cy,h-cy)
+        local radius = (1-cover)*math.sqrt(dx*dx+dy*dy)
+        for y = 0, h-1 do
+            local chord = radius*radius-(y-cy)^2
+            if chord <= 0 then rect(0,y,w,1)
+            else
+                local half = math.sqrt(chord)
+                local left, right = math.floor(cx-half), math.ceil(cx+half)
+                rect(0,y,left,1)
+                rect(right,y,w-right,1)
+            end
+        end
+    elseif effect == 3 then
+        for x = 0, w-1 do
+            local ridge = math.abs((x+9)%96-48)*0.75 + math.abs(x%31-15)*0.36
+            local y = math.floor(h+ridge-(h+43)*travel+0.5)
+            if closing then rect(x,y,1,h-y) else rect(x,0,1,y) end
+        end
+    elseif effect == 4 then
+        for y = 0,h-1,3 do band(y,3,(travel-(y*37%89)/89*0.34)/0.66) end
+    elseif effect == 5 then
+        local tile = 24
+        for y=0,h+tile,tile do
+            for x=0,w+tile,tile do
+                local rank = direction == -1 and w-x or x
+                if not closing then rank = w-rank end
+                local r = tile*math.max(0,math.min(1,(cover-rank/w*0.35)/0.65))
+                if r>0 then g.polygon("fill",x,y-r,x+r,y,x,y+r,x-r,y) end
+            end
+        end
+    elseif effect == 6 then
+        local half = math.ceil(h*cover/2)
+        rect(0,0,w,half)
+        rect(0,h-half,w,half)
+    end
+    g.pop()
+end
+return wipes
