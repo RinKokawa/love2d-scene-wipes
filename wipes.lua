@@ -1,5 +1,5 @@
 local wipes = {}
-wipes.names = {"Angled", "Iris", "Ridgeline", "Wind", "Diamonds", "Curtain", "Spiral", "Melt", "Fizzle","Room Scroll","Screen Melt","Sliding Slats"}
+wipes.names = {"Angled", "Iris", "Ridgeline", "Wind", "Diamonds", "Curtain", "Spiral", "Melt", "Fizzle","Room Scroll","Screen Melt","Sliding Slats","Mosaic","Gold Ring","Hinged Door"}
 
 -- Call after the scene is drawn, in the same logical coordinate system.
 -- p runs from 0 to 1. Swap the scene and focus point at p = 0.5.
@@ -96,6 +96,42 @@ function wipes.draw(effect, p, w, h, direction, cx, cy)
     g.pop()
 end
 -- Both textures must have the same dimensions and share logical coordinates.
+local sceneShader
+local sceneShaderCode = [[
+extern Image destination;
+extern vec2 size;
+extern float mode;
+extern float progress;
+extern float direction;
+vec4 effect(vec4 color, Image source, vec2 uv, vec2 screen) {
+    float t = smoothstep(0.0, 1.0, progress);
+    if (mode < 13.5) {
+        float wave = sin(3.14159265 * progress);
+        float block = 1.0 + floor(23.0 * wave * wave);
+        vec2 sampleUV = (floor(uv*size/block)*block+0.5)/size;
+        return mix(Texel(source,sampleUV), Texel(destination,sampleUV),
+                   clamp((progress-0.35)/0.30,0.0,1.0));
+    }
+    if (mode < 14.5) {
+        vec2 center = vec2(direction>0.0?0.62:0.38,0.52)*size;
+        float radius = t*(length(max(center,size-center))+10.0);
+        float dist = distance(floor(uv*size),center);
+        vec4 base = dist<radius ? Texel(destination,uv) : Texel(source,uv);
+        float rim = max(0.0,1.0-abs(dist-radius)/min(7.0,1.0+radius*0.18));
+        return mix(base,vec4(1.0,0.812,0.282,1.0),rim);
+    }
+    float a=t*1.57079633;
+    float depth=0.32*sin(a);
+    float u=direction>0.0?uv.x:1.0-uv.x;
+    float denom=cos(a)-depth*u;
+    if (denom<=0.0) return Texel(destination,uv);
+    float panel=u/denom;
+    float v=(uv.y-0.5)*(1.0+depth*panel)+0.5;
+    if(panel>1.0 || v<0.0 || v>=1.0) return Texel(destination,uv);
+    vec4 frame=Texel(source,vec2(direction>0.0?panel:1.0-panel,v));
+    return vec4(frame.rgb*(1.0-0.62*t),frame.a);
+}
+]]
 local slice
 function wipes.compose(effect,p,old,nextRoom,dir)
     local g=love.graphics
@@ -122,6 +158,18 @@ function wipes.compose(effect,p,old,nextRoom,dir)
         for y=0,h-1,12 do
             local sign=math.floor(y/12)%2==0 and 1 or -1
             strip(0,y,w,math.min(12,h-y),sign*travel,y)
+        end
+    elseif effect>=13 and effect<=15 then
+        if p<=0 then g.draw(old,0,0)
+        elseif p<1 then
+            sceneShader=sceneShader or g.newShader(sceneShaderCode)
+            sceneShader:send("destination",nextRoom)
+            sceneShader:send("size",{w,h})
+            sceneShader:send("mode",effect)
+            sceneShader:send("progress",p)
+            sceneShader:send("direction",dir)
+            g.setShader(sceneShader)
+            g.draw(old,0,0)
         end
     end
     g.pop()
