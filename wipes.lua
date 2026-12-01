@@ -1,5 +1,5 @@
 local wipes = {}
-wipes.names = {"Angled", "Iris", "Ridgeline", "Wind", "Diamonds", "Curtain", "Spiral", "Melt", "Fizzle"}
+wipes.names = {"Angled", "Iris", "Ridgeline", "Wind", "Diamonds", "Curtain", "Spiral", "Melt", "Fizzle","Room Scroll","Screen Melt","Sliding Slats"}
 
 -- Call after the scene is drawn, in the same logical coordinate system.
 -- p runs from 0 to 1. Swap the scene and focus point at p = 0.5.
@@ -91,6 +91,37 @@ function wipes.draw(effect, p, w, h, direction, cx, cy)
                 seed=(seed*16807)%2147483647
                 if seed/2147483647 < cover then rect(x,y,4,4) end
             end
+        end
+    end
+    g.pop()
+end
+-- Both textures must have the same dimensions and share logical coordinates.
+local slice
+function wipes.compose(effect,p,old,nextRoom,dir)
+    local g=love.graphics
+    local w,h=old:getDimensions()
+    slice=slice or g.newQuad(0,0,1,1,w,h)
+    local function strip(x,y,width,height,dx,dy)
+        slice:setViewport(x,y,width,height,w,h)
+        g.draw(old,slice,dx,dy)
+    end
+    local travel=math.floor(w*p*p*(3-2*p)+0.5)*dir
+    g.push("all")
+    g.setColor(1,1,1)
+    g.draw(nextRoom,0,0)
+    if effect==10 then
+        g.draw(old,-travel,0)
+        g.draw(nextRoom,dir*w-travel,0)
+    elseif effect==11 then
+        for x=0,w-1,4 do
+            local delay=0.13+0.10*math.sin(x*0.052)+0.03*math.cos(x*0.31)
+            local t=math.max(0,(p-delay)/(1-delay))
+            strip(x,0,math.min(4,w-x),h,x,math.floor(h*t*(0.45+0.55*t)+0.5))
+        end
+    elseif effect==12 then
+        for y=0,h-1,12 do
+            local sign=math.floor(y/12)%2==0 and 1 or -1
+            strip(0,y,w,math.min(12,h-y),sign*travel,y)
         end
     end
     g.pop()
