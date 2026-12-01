@@ -1,6 +1,6 @@
 # 幕间 · LÖVE Scene Wipes
 
-十二种像素风转场，适用于 LÖVE 11.x。在仓库根目录运行 `love .`。
+十五种像素风转场，适用于 LÖVE 11.x。在仓库根目录运行 `love .`。
 
 按 `1` 至 `9` 选择斜切、聚焦、山脊、风雪、菱格、合幕、螺旋棋盘、熔落或颗粒溶解。空格重播，`S` 切换四分之一速，左右方向键移动。
 
@@ -19,3 +19,13 @@
 同时绘制离开和抵达的房间（含角色）。相邻卷屏让两间房沿行进方向首尾相接，参考[初代塞尔达的区域卷屏](https://www.zeldadungeon.net/wiki/Screen_Scroll)。画面熔落把旧画面切成窄列，向下滑出并露出新房间，参考 [DOOM screen melt](https://github.com/id-Software/DOOM/blob/master/linuxdoom-1.10/f_wipe.c)。交错抽页则把旧画面分成横条，相邻横条向相反方向移出。
 
 按 Q / W / E 播放效果 10–12。复用时将离场与入场截图传给 `wipes.compose(effect, progress, oldCanvas, newCanvas, direction)`，两张画布尺寸相同，进度从 0 到 1。
+
+## 像素、传送环与房门
+
+| 编号 | 效果 | 参考 |
+|---|---|---|
+| 13 | 像素失焦：像素块逐渐变粗，在最粗时混合两幅画面，再恢复细节。 | [《超级马力欧世界》的马赛克](https://retrocomputing.stackexchange.com/questions/23835/how-did-the-snes-do-the-pixelate-transition-effect) |
+| 14 | 金环跃迁：金色圆环向外扩大，环内显示目的地。 | [《索尼克狂欢》的特殊关卡入口](https://strategywiki.org/wiki/Sonic_Mania/Special_Stages)。扩圈动画为本项目设计。 |
+| 15 | 推门入景：离场画面作为门板，绕一侧铰链转入纵深，露出下一间房。 | [初代《生化危机》的开门过场](https://residentevil.fandom.com/wiki/Loading_screens_(RE1))。 |
+
+按 A / D / F 播放效果 13–15，按 S 切换慢放。使用与 10–12 相同的双画布接口。
