@@ -1,6 +1,6 @@
 # 幕间 · LÖVE Scene Wipes
 
-十五种像素风转场，适用于 LÖVE 11.x。在仓库根目录运行 `love .`。
+十八种像素风转场，适用于 LÖVE 11.x。在仓库根目录运行 `love .`。
 
 按 `1` 至 `9` 选择斜切、聚焦、山脊、风雪、菱格、合幕、螺旋棋盘、熔落或颗粒溶解。空格重播，`S` 切换四分之一速，左右方向键移动。
 
@@ -29,3 +29,13 @@
 | 15 | 推门入景：离场画面作为门板，绕一侧铰链转入纵深，露出下一间房。 | [初代《生化危机》的开门过场](https://residentevil.fandom.com/wiki/Loading_screens_(RE1))。 |
 
 按 A / D / F 播放效果 13–15，按 S 切换慢放。使用与 10–12 相同的双画布接口。
+
+## 遇敌、登台与扫描
+
+| 编号 | 效果 | 游戏参考 |
+|---|---|---|
+| 16 | 遇敌涡旋。画面中心旋紧并放大，混入新场景后松开。 | [《最终幻想 VII》的战斗涡旋](https://www.squall-leonhart.net/ff-wiki/FF7/Technical/Swirl.html) |
+| 17 | 剧场绒幕。带褶皱的红幕从两侧合拢，幕边相接后拉开。 | 取材于[《纸片马力欧 RPG》的战斗舞台](https://www.mariowiki.com/Stage_%28Paper_Mario%3A_The_Thousand-Year_Door%29)，布料运动为本项目设计。 |
+| 18 | 面罩扫描。青色扫描带从上向下扫过，扫过的区域显示新房间。 | 从[《密特罗德 Prime》的扫描面罩](https://wiki.metroidprime.run/wiki/Scan_Visor)延伸出的换景设计。 |
+
+按 Z / X / C 分别播放 16–18，按 S 慢放。
