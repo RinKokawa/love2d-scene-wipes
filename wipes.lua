@@ -1,5 +1,5 @@
 local wipes = {}
-wipes.names = {"Angled", "Iris", "Ridgeline", "Wind", "Diamonds", "Curtain"}
+wipes.names = {"Angled", "Iris", "Ridgeline", "Wind", "Diamonds", "Curtain", "Spiral", "Melt", "Fizzle"}
 
 -- Call after the scene is drawn, in the same logical coordinate system.
 -- p runs from 0 to 1. Swap the scene and focus point at p = 0.5.
@@ -61,6 +61,37 @@ function wipes.draw(effect, p, w, h, direction, cx, cy)
         local half = math.ceil(h*cover/2)
         rect(0,0,w,half)
         rect(0,h-half,w,half)
+    elseif effect == 7 then
+        local tile = 16
+        local cols, rows = math.ceil(w/tile), math.ceil(h/tile)
+        local rank = 0
+        local function cell(x,y)
+            local order = closing and rank or cols*rows-1-rank
+            if order < cover*cols*rows then rect(x*tile,y*tile,tile,tile) end
+            rank = rank + 1
+        end
+        for ring=0,math.floor((math.min(cols,rows)-1)/2) do
+            local right, bottom = cols-1-ring, rows-1-ring
+            for x=ring,right do cell(x,ring) end
+            for y=ring+1,bottom do cell(right,y) end
+            if bottom>ring then for x=right-1,ring,-1 do cell(x,bottom) end end
+            if right>ring then for y=bottom-1,ring+1,-1 do cell(ring,y) end end
+        end
+    elseif effect == 8 then
+        for x=0,w-1,4 do
+            local delay=0.18+0.09*math.sin(x*0.052)+0.06*math.sin(x*0.13)+0.03*math.cos(x*0.31)
+            local t=math.max(0,math.min(1,(travel-delay)/(1-delay)))
+            local edge=math.floor(h*t*(0.45+0.55*t)+0.5)
+            if closing then rect(x,0,4,edge) else rect(x,edge,4,h-edge) end
+        end
+    elseif effect == 9 then
+        local seed=137
+        for y=0,h-1,4 do
+            for x=0,w-1,4 do
+                seed=(seed*16807)%2147483647
+                if seed/2147483647 < cover then rect(x,y,4,4) end
+            end
+        end
     end
     g.pop()
 end
