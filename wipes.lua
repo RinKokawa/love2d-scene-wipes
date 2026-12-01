@@ -1,5 +1,5 @@
 local wipes = {}
-wipes.names = {"Angled", "Iris", "Ridgeline", "Wind", "Diamonds", "Curtain", "Spiral", "Melt", "Fizzle","Room Scroll","Screen Melt","Sliding Slats","Mosaic","Gold Ring","Hinged Door"}
+wipes.names = {"Angled", "Iris", "Ridgeline", "Wind", "Diamonds", "Curtain", "Spiral", "Melt", "Fizzle","Room Scroll","Screen Melt","Sliding Slats","Mosaic","Gold Ring","Hinged Door","Encounter Vortex","Velvet Stage","Visor Sweep"}
 
 -- Call after the scene is drawn, in the same logical coordinate system.
 -- p runs from 0 to 1. Swap the scene and focus point at p = 0.5.
@@ -120,6 +120,33 @@ vec4 effect(vec4 color, Image source, vec2 uv, vec2 screen) {
         float rim = max(0.0,1.0-abs(dist-radius)/min(7.0,1.0+radius*0.18));
         return mix(base,vec4(1.0,0.812,0.282,1.0),rim);
     }
+    float pulse=sin(3.14159265*progress);
+    if(mode>17.5){
+        vec2 pixel=floor(uv*size);
+        float dist=t*(size.y+28.0)-14.0-pixel.y;
+        vec4 base=dist>=0.0?Texel(destination,uv):Texel(source,uv);
+        float lum=dot(base.rgb,vec3(0.30,0.59,0.11));
+        vec3 tint=vec3(0.20*lum,0.471+0.45*lum,0.529+0.4*lum);
+        float stripe=mod(pixel.y,3.0)<1.0?0.55:1.0;
+        return vec4(mix(base.rgb,tint*stripe,max(0.0,1.0-abs(dist)/12.0)),base.a);
+    }
+    if(mode>16.5){
+        float edge=(size.x*0.5+12.0)*pulse*pulse-10.0*uv.y*uv.y;
+        float u=min(uv.x,1.0-uv.x)*size.x;
+        if(u>=edge) return progress>=0.5?Texel(destination,uv):Texel(source,uv);
+        float fold=0.5+0.5*cos(6.2831853*(edge-u)/18.0);
+        vec3 cloth=vec3(74.0,14.0,32.0)+fold*vec3(77.0,22.0,25.0);
+        return vec4((edge-u<2.0?vec3(205.0,145.0,66.0):cloth)/255.0,1.0);
+    }
+    if(mode>15.5){
+        vec2 delta=(uv-0.5)*size;
+        float weight=max(0.0,1.0-length(delta)/length(size*0.5));
+        float twist=direction*3.8*pulse*weight*weight;
+        mat2 spin=mat2(cos(twist),sin(twist),-sin(twist),cos(twist));
+        vec2 sampleUV=clamp(0.5+(1.0-0.36*pulse)*(spin*delta)/size,0.0,1.0);
+        return mix(Texel(source,sampleUV),Texel(destination,sampleUV),
+                   clamp((progress-0.35)/0.30,0.0,1.0));
+    }
     float a=t*1.57079633;
     float depth=0.32*sin(a);
     float u=direction>0.0?uv.x:1.0-uv.x;
@@ -159,7 +186,7 @@ function wipes.compose(effect,p,old,nextRoom,dir)
             local sign=math.floor(y/12)%2==0 and 1 or -1
             strip(0,y,w,math.min(12,h-y),sign*travel,y)
         end
-    elseif effect>=13 and effect<=15 then
+    elseif effect>=13 and effect<=18 then
         if p<=0 then g.draw(old,0,0)
         elseif p<1 then
             sceneShader=sceneShader or g.newShader(sceneShaderCode)
