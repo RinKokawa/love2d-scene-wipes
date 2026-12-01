@@ -26,7 +26,7 @@ end
 
 function love.keypressed(key, _, repeatKey)
     if repeatKey then return end
-    local shortcuts={q=10,w=11,e=12}
+    local shortcuts={q=10,w=11,e=12,a=13,d=14,f=15}
     local n = tonumber(key) or shortcuts[key]
     if n and wipes.names[n] then effect=n; start(1)
     elseif key=="space" and not elapsed then start(1)
@@ -95,5 +95,5 @@ function love.draw()
     local scale=math.min(w/W,(h-48)/H)
     g.setColor(1,1,1)
     g.draw(canvas,(w-W*scale)/2,(h-48-H*scale)/2,0,scale,scale)
-    g.printf(wipes.names[effect].."   |   "..(slow and "0.25x" or "1x").."   |   1-9 / Q W E select   Space replay   S speed   Arrows move",0,h-32,w,"center")
+    g.printf(wipes.names[effect].."   |   "..(slow and "0.25x" or "1x").."   |   1-9 / QWE / ADF select   Space replay   S speed   Arrows move",0,h-32,w,"center")
 end
